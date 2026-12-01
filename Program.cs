@@ -332,6 +332,9 @@ internal class Program
 
     static double[] weatherBoosts = new double[] { 1, 1, 1, 1 }; // grass, fire, water, electric
 
+    static SoundPlayer musicPlayer = new SoundPlayer();
+    static string location = Environment.CurrentDirectory;
+
     #endregion
 
     private static async Task Main(string[] args)
@@ -358,11 +361,13 @@ internal class Program
             if (rain > 0.1) { weatherBoosts[2] = 1.5; }
             if (isDay == 1) { weatherBoosts[3] = 2.25; }
 
+            musicPlayer.SoundLocation = location + "\\anythingelse.wav";
+            musicPlayer.PlayLooping();
             MainControl(true);
         }
-        catch
+        catch (Exception ex)
         {
-            PrintColoredLine("A network error has occured. Please emsure that connection to the Wi-Fi is stable", ConsoleColor.DarkRed);
+            PrintColoredLine($"Error: {ex.Message}", ConsoleColor.DarkRed);
             Console.ReadKey(true); Console.Clear();
             Environment.Exit(0);
         }
@@ -371,6 +376,7 @@ internal class Program
     #region Main Game Methods
     private static void MainControl(bool firstTime)
     {
+
         int choice = Intro(firstTime);
 
         while (true)
@@ -674,7 +680,7 @@ internal class Program
                     else if (savefile.type == "Electric") { typeColor = ConsoleColor.DarkYellow; }
                     string displayLvl = (savefile.level > 9) ? $"{savefile.level}" : $"0{savefile.level}";
                     PrintColoredLine("+======================+", typeColor);
-                    PrintColored($"| {savefile.nickName.ToUpper()} ", typeColor); Console.SetCursorPosition(15, Console.CursorTop); PrintColoredLine($"| LV:{savefile.level} |", typeColor);
+                    PrintColored($"| {savefile.nickName.ToUpper()} ", typeColor); Console.SetCursorPosition(15, Console.CursorTop); PrintColoredLine($"| LV:{displayLvl} |", typeColor);
                     PrintColoredLine("+======================+", typeColor);
                 }
                 Console.WriteLine();
@@ -703,6 +709,8 @@ internal class Program
     }
     private static void ArenaChoice(int pokemonIndex)
     {
+        musicPlayer.Stop();
+
         Console.Clear();
 
         WriteMessageColoredLine("+==================================+", 10, ConsoleColor.Magenta);
@@ -944,6 +952,9 @@ internal class Program
             opposition.armor.values = armor[armorName];
         }
 
+        musicPlayer.SoundLocation = location + "\\fight.wav";
+        musicPlayer.PlayLooping();
+
         DrawArena(pokemonIndex, opposition, false);
     }
     private static bool PokemonAttack(int pokemonIndex, int moveNumber, Gladiator opponent, double defendFactor)
@@ -1086,6 +1097,9 @@ internal class Program
     }
     private static void WipePokemon(int pokemonIndex)
     {
+        musicPlayer.SoundLocation = location + "\\pokemondied.wav";
+        musicPlayer.Play();
+
         if (!gameData.firstDeath)
         {
             gameData.firstDeath = true;
@@ -1105,6 +1119,8 @@ internal class Program
     }
     private static void WinRound(int pokemonIndex, Gladiator opponent)
     {
+        musicPlayer.SoundLocation = location + "\\anythingelse.wav";
+        musicPlayer.PlayLooping();
 
         Console.Clear();
         gameData.gameSaves[pokemonIndex].LevelUp();
@@ -1219,13 +1235,24 @@ internal class Program
 
         Attack emptyAttack = new Attack("Empty", "Empty", 0);
 
-        foreach (Attack attack in gameData.gameSaves[pokemonIndex].moves)
+        for (int i = 0; i < 4; i++)
         {
-            if (attackList.Contains(attack)) { attackList.Remove(attack); }
-            else if (attack.moveName == emptyAttack.moveName) 
+            if (gameData.gameSaves[pokemonIndex].moves[i].moveName == "Empty")
             {
                 slotsAvailable = true;
-                slotAvailable = FindIndexFromAttack(gameData.gameSaves[pokemonIndex].moves, emptyAttack);
+                slotAvailable = i;
+                break;
+            }
+            else
+            {
+                for (int j = 0; j < attackList.Count; j++)
+                {
+                    if (attackList[j].moveName == gameData.gameSaves[pokemonIndex].moves[i].moveName)
+                    {
+                        attackList.RemoveAt(j);
+                        break;
+                    }
+                }
             }
         }
 
@@ -1284,8 +1311,8 @@ internal class Program
 
                     case "4":
                         Console.Clear();
-                        WriteMessageColoredLine($"Done! {gameData.gameSaves[pokemonIndex].nickName} forgot {gameData.gameSaves[pokemonIndex].moves[4].moveName} and learned {randomAttack.moveName}!", 5, ConsoleColor.DarkGreen);
-                        gameData.gameSaves[pokemonIndex].moves[4] = randomAttack;
+                        WriteMessageColoredLine($"Done! {gameData.gameSaves[pokemonIndex].nickName} forgot {gameData.gameSaves[pokemonIndex].moves[3].moveName} and learned {randomAttack.moveName}!", 5, ConsoleColor.DarkGreen);
+                        gameData.gameSaves[pokemonIndex].moves[3] = randomAttack;
                         Console.ReadKey(true); Console.Clear();
                         validChoice = true;
                         break;
@@ -1293,6 +1320,7 @@ internal class Program
                     case "keep":
                         Console.Clear();
                         WriteMessageColoredLine($"Alright! {gameData.gameSaves[pokemonIndex].nickName} forgot {randomAttack.moveName}.", 5, ConsoleColor.DarkGreen);
+                        Console.ReadKey(true); Console.Clear();
                         validChoice = true;
                         break;
 
@@ -1516,19 +1544,6 @@ internal class Program
     {
         int realPercent = Convert.ToInt32(percent * 100);
         return (Random.Shared.Next(1, 101) < realPercent);
-    }
-
-    private static int FindIndexFromAttack(Attack[] array, Attack target)
-    {
-        for (int i = 0; i < array.Length; i++)
-        {
-            if (array[i].moveName == target.moveName)
-            {
-                return i;
-            }
-        }
-
-        return -1;
     }
 
     #endregion
