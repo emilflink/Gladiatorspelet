@@ -1116,8 +1116,9 @@ internal class Program
         {
             gameData.firstDeath = true;
             WriteMessageColoredLine("ACHIEVEMENT GOT: FIRST DEATH", 10, ConsoleColor.DarkYellow);
+            Console.WriteLine();
         }
-        Console.WriteLine();
+
         WriteMessageColoredLine("Your Pokémon bleeds out...", 10, ConsoleColor.Magenta);
         WriteMessageColoredLine("In its last breath, it says:", 50, ConsoleColor.Magenta);
         WriteMessageColoredLine($"\"{gameData.gameSaves[pokemonIndex].name}...\"", 100, ConsoleColor.Red);
@@ -1229,7 +1230,7 @@ internal class Program
                 break;
 
             case "Fire":
-                attackList = attacksForGrass;
+                attackList = attacksForFire;
                 break;
 
             case "Water":
