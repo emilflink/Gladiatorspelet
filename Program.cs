@@ -339,6 +339,18 @@ internal class Program
 
     private static async Task Main(string[] args)
     {
+        string remainderLocation = "\\bin\\Debug\\net10.0";
+        if (location.Contains(remainderLocation))
+        {
+            location = location.Replace(remainderLocation, "");
+        }
+        else
+        {
+            PrintColoredLine($"Error: Contact Dev.", ConsoleColor.DarkRed);
+            Console.ReadKey(true); Console.Clear();
+            Environment.Exit(0);
+        }
+
         if (File.Exists("savedata.json"))
         {
             string json = File.ReadAllText("savedata.json");
